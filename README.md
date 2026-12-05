@@ -2,9 +2,9 @@
 
 Prototipo de demostración para la exposición final del curso de Emprendimiento (FISI-UNMSM, 2026-2).
 
-- **Demo en vivo**: pedidos por WhatsApp (simulado), panel de ventas, inventario con alertas de stock mínimo y cierre de caja en un clic, para un negocio ficticio (Pollería La Brasa).
+- **Demo en vivo**: pedidos por WhatsApp (simulado), panel de ventas, inventario con alertas de stock mínimo y cierre de caja en un clic, con dos negocios ficticios para elegir: Pollería La Brasa y Ferretería El Tornillo (enlace directo: `#ferreteria`).
 - **Simulador de escenarios**: VAN, TIR, payback, B/C, caja mínima y punto de equilibrio según clientes, costos, mix de planes y COK. El escenario base reproduce el plan financiero.
 
 Es una sola página HTML sin dependencias: se puede abrir `index.html` directamente en el navegador, incluso sin internet.
 
-Datos de la pollería: ficticios, solo para la demostración.
+Datos de la pollería y la ferretería: ficticios, solo para la demostración.

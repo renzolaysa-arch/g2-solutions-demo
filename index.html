@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
 <style>
 /* VOICE: producto real en una demo de clase: seguro, limpio, sin adornos.
-   IDEA: el mostrador de una pollería limeña manejado por el panel de G2; el cierre sale como ticket.
+   IDEA: el mostrador de una pollería o una ferretería limeña manejado por el panel de G2; el cierre sale como ticket.
    PICTURE: la app funcionando (celular con pedidos + panel) y el simulador con su curva de caja.
    COLOUR and TYPE: azul marino G2 dominante, azul eléctrico de apoyo, naranja brasa para alertas; Manrope.
    LAYOUT: barra marina con pestañas; celular a la izquierda, panel a la derecha; se apila en móvil. */
@@ -38,6 +38,10 @@ h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0 0 6px;text-wrap:ba
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .b1{background:var(--blue);color:#fff}.b2{background:var(--panel);border:1px solid var(--line)}
 .b3{background:var(--org);color:#fff}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;margin-top:12px}
+.seg span{font-size:13px;color:var(--mute);font-weight:600;padding:0 6px 0 10px}
+.seg a{text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;padding:0 16px;min-height:40px;border-radius:999px;display:flex;align-items:center}
+.seg a[aria-current]{background:var(--ink);color:var(--bg)}
 [hidden]{display:none!important}
 /* demo */
 .demo{display:grid;grid-template-columns:350px minmax(0,1fr);gap:22px;align-items:start}
@@ -153,6 +157,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
     <div>
       <h1>Pedidos, stock y avisos por WhatsApp en un solo panel</h1>
       <p class="sub">Haz un pedido desde el celular y mira cómo el panel lo registra, descuenta el stock y avisa al cliente solo.</p>
+      <div class="seg" id="seg" role="group" aria-label="Negocio de ejemplo"><span>Negocio de ejemplo</span><a href="#demo" data-b="po">Pollería</a><a href="#ferreteria" data-b="fe">Ferretería</a></div>
     </div>
     <div class="acts">
       <button class="b3" id="rush">Simular hora punta</button>
@@ -163,7 +168,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
   <div class="demo">
     <div class="phone" aria-label="Celular del cliente">
       <div class="scr">
-        <div class="wa"><div class="av">LB</div><div><b>Pollería La Brasa</b><small>Pedidos por WhatsApp · atendido por G2</small></div></div>
+        <div class="wa"><div class="av" id="bizi">LB</div><div><b id="bizn">Pollería La Brasa</b><small>Pedidos por WhatsApp · atendido por G2</small></div></div>
         <div class="msgs" id="msgs" aria-live="polite"></div>
         <div class="menu">
           <div id="menu"></div>
@@ -187,7 +192,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
           <div class="card"><h2>Más vendidos hoy</h2><div class="rk" id="rk"></div></div>
         </div>
       </div>
-      <p class="note">Pollería La Brasa es un negocio ficticio; precios, stock y ventas son datos de ejemplo para la demostración.</p>
+      <p class="note" id="biznote"></p>
     </div>
   </div>
 </section>
@@ -246,23 +251,52 @@ const sol=n=>(n<0?'-':'')+'S/ '+Math.abs(Math.round(n)).toLocaleString('en-US');
 const hhmm=()=>new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});
 
 /* ---------- Demo ---------- */
-const P=[{id:'q',n:'1/4 de pollo + papas',p:19},{id:'m',n:'1/2 pollo + papas',p:35},{id:'e',n:'Pollo entero + papas',p:64},
-{id:'c',n:'Chaufa de pollo',p:18},{id:'g',n:'Gaseosa 1.5 L',p:10},{id:'f',n:'Porción de papas',p:9}];
-const PM=Object.fromEntries(P.map(p=>[p.id,p]));
-const REC={q:{pollo:.25,papas:1},m:{pollo:.5,papas:2},e:{pollo:1,papas:4},c:{arroz:1},g:{gas:1},f:{papas:1}};
-const INV0={pollo:{n:'Pollo a la brasa',u:'und.',s:12,min:5,re:10},papas:{n:'Papas fritas',u:'porc.',s:34,min:10,re:24},
-arroz:{n:'Arroz chaufa',u:'porc.',s:10,min:4,re:10},gas:{n:'Gaseosa 1.5 L',u:'bot.',s:9,min:4,re:12}};
-const NAMES=['Lucía','Jorge','Carmen','Miguel','Rosa','Diego','Ana','Pedro','Milagros','Kevin','Flor','Raúl'];
+/* Dos negocios de ejemplo: el mismo panel de G2 sirve para rubros distintos. */
+const BIZ={
+po:{key:'po',name:'Pollería La Brasa',ini:'LB',av:'#ff8a3d',avc:'#3a1600',
+  P:[{id:'q',n:'1/4 de pollo + papas',p:19},{id:'m',n:'1/2 pollo + papas',p:35},{id:'e',n:'Pollo entero + papas',p:64},
+    {id:'c',n:'Chaufa de pollo',p:18},{id:'g',n:'Gaseosa 1.5 L',p:10},{id:'f',n:'Porción de papas',p:9}],
+  REC:{q:{pollo:.25,papas:1},m:{pollo:.5,papas:2},e:{pollo:1,papas:4},c:{arroz:1},g:{gas:1},f:{papas:1}},
+  INV0:{pollo:{n:'Pollo a la brasa',u:'und.',s:12,min:5,re:10},papas:{n:'Papas fritas',u:'porc.',s:34,min:10,re:24},
+    arroz:{n:'Arroz chaufa',u:'porc.',s:10,min:4,re:10},gas:{n:'Gaseosa 1.5 L',u:'bot.',s:9,min:4,re:12}},
+  NAMES:['Lucía','Jorge','Carmen','Miguel','Rosa','Diego','Ana','Pedro','Milagros','Kevin','Flor','Raúl'],
+  PAST:[1180,1340,960,1420,1650,2210],floor:2400,
+  seed:[['Carmen','Mostrador',{m:1,g:1},3],['Jorge','Delivery',{e:1},3],['Rosa','WhatsApp',{q:2,c:1},3],['Miguel','WhatsApp',{m:1,f:1},1],['Ana','Mostrador',{q:1,g:1},0]],
+  mix:['q','q','m','m','e','c','g','f'],qmax:{},
+  cols:[['Nuevo','Preparar'],['En preparación','Marcar listo'],['Listo','Entregado']],
+  hi:'¡Hola! Soy el asistente de Pollería La Brasa. Elige tu pedido abajo y te aviso por aquí cuando esté listo.',
+  got:'Te aviso cuando entre a cocina.',
+  s1:id=>`Tu pedido #${id} ya está en preparación.`,
+  s2d:id=>`Tu pedido #${id} salió en camino.`,
+  s2r:id=>`Tu pedido #${id} está listo para recojo. ¡Buen provecho!`},
+fe:{key:'fe',name:'Ferretería El Tornillo',ini:'ET',av:'#f5c400',avc:'#2b2300',
+  P:[{id:'ce',n:'Cemento 42.5 kg',p:32},{id:'fi',n:'Fierro 1/2" × 9 m',p:38},{id:'pi',n:'Pintura látex (galón)',p:45},
+    {id:'tu',n:'Tubo PVC 1/2" × 5 m',p:9},{id:'cl',n:'Clavos 2" (1 kg)',p:8},{id:'pk',n:'Pack muro: 5 cementos + 4 fierros',p:295}],
+  REC:{ce:{cem:1},fi:{fie:1},pi:{pin:1},tu:{pvc:1},cl:{cla:1},pk:{cem:5,fie:4}},
+  INV0:{cem:{n:'Cemento 42.5 kg',u:'bls.',s:48,min:15,re:40},fie:{n:'Fierro 1/2"',u:'var.',s:38,min:12,re:30},
+    pin:{n:'Pintura látex',u:'gal.',s:9,min:4,re:12},pvc:{n:'Tubo PVC 1/2"',u:'und.',s:22,min:8,re:25},cla:{n:'Clavos 2"',u:'kg',s:16,min:4,re:10}},
+  NAMES:['Don Julio','Maestro Hugo','Inés','Wilmer','Sra. Elena','Jhonny','Marleny','Ing. Paredes','César','Yolanda','Beto','Rocío'],
+  PAST:[2840,3150,2420,3610,4080,5230],floor:5600,
+  seed:[['Don Julio','Mostrador',{ce:4,cl:1},3],['Inés','Delivery',{pk:1},3],['Wilmer','WhatsApp',{fi:6,cl:2},3],['Sra. Elena','WhatsApp',{pi:2,tu:3},1],['Maestro Hugo','Mostrador',{ce:3},0]],
+  mix:['ce','ce','fi','fi','pi','tu','tu','cl','cl','pk'],qmax:{ce:3,fi:3,tu:2,cl:2},
+  cols:[['Nuevo','Separar'],['Separando','Marcar listo'],['Listo','Entregado']],
+  hi:'¡Hola! Soy el asistente de Ferretería El Tornillo. Arma tu pedido abajo y te aviso por aquí cuando esté listo.',
+  got:'Te aviso cuando lo empecemos a separar.',
+  s1:id=>`Estamos separando tu pedido #${id} en el almacén.`,
+  s2d:id=>`Tu pedido #${id} salió rumbo a tu obra.`,
+  s2r:id=>`Tu pedido #${id} está listo para recojo en tienda.`}};
 const CH=['WhatsApp','Mostrador','Delivery'];
-const PAST=[1180,1340,960,1420,1650,2210];
+let B=BIZ.po,P,PM,REC,INV0,NAMES,PAST;
 let S,rushT=null,seen=new Set();
 
 function init(){
+  ({P,REC,INV0,NAMES,PAST}=B);PM=Object.fromEntries(P.map(p=>[p.id,p]));
+  $('bizn').textContent=B.name;$('bizi').textContent=B.ini;$('bizi').style.background=B.av;$('bizi').style.color=B.avc;
+  $('biznote').textContent=`${B.name} es un negocio ficticio; precios, stock y ventas son datos de ejemplo para la demostración.`;
   S={orders:[],seq:41,inv:JSON.parse(JSON.stringify(INV0)),cap:{},sold:{},sales:0,count:0,cart:{},chat:[],alerted:new Set(),notif:0,byCh:{}};
   for(const k in S.inv)S.cap[k]=S.inv[k].s;
-  S.chat.push({o:0,a:1,t:'¡Hola! Soy el asistente de Pollería La Brasa. Elige tu pedido abajo y te aviso por aquí cuando esté listo.',h:hhmm()});
-  place('Carmen','Mostrador',{m:1,g:1},0,3);place('Jorge','Delivery',{e:1},0,3);place('Rosa','WhatsApp',{q:2,c:1},0,3);
-  place('Miguel','WhatsApp',{m:1,f:1},0,1);place('Ana','Mostrador',{q:1,g:1},0,0);
+  S.chat.push({o:0,a:1,t:B.hi,h:hhmm()});
+  for(const[n,c,it,st]of B.seed)place(n,c,it,0,st);
   S.notif=0;S.alerted=new Set(Object.keys(S.inv).filter(k=>S.inv[k].s<S.inv[k].min));
   render();
 }
@@ -278,15 +312,15 @@ function place(name,ch,it,mine,st=0){
   if(ch!=='Mostrador')S.notif++;
   if(mine){
     S.chat.push({o:1,t:Object.entries(it).map(([k,q])=>q+'× '+PM[k].n).join('\n'),h:hhmm()});
-    S.chat.push({o:0,a:1,t:`Recibido, ${name}. Tu pedido #${o.id} suma ${sol(t)}. Te aviso cuando entre a cocina.`,h:hhmm()});
+    S.chat.push({o:0,a:1,t:`Recibido, ${name}. Tu pedido #${o.id} suma ${sol(t)}. ${B.got}`,h:hhmm()});
   }
   checkStock();return true;
 }
 function advance(id){
   const o=S.orders.find(x=>x.id===id);if(!o)return;o.st++;
   if(o.st<3&&o.ch!=='Mostrador')S.notif++;
-  if(o.mine&&o.st===1)S.chat.push({o:0,a:1,t:`Tu pedido #${o.id} ya está en preparación.`,h:hhmm()});
-  if(o.mine&&o.st===2)S.chat.push({o:0,a:1,t:o.ch==='Delivery'?`Tu pedido #${o.id} salió en camino.`:`Tu pedido #${o.id} está listo para recojo. ¡Buen provecho!`,h:hhmm()});
+  if(o.mine&&o.st===1)S.chat.push({o:0,a:1,t:B.s1(o.id),h:hhmm()});
+  if(o.mine&&o.st===2)S.chat.push({o:0,a:1,t:o.ch==='Delivery'?B.s2d(o.id):B.s2r(o.id),h:hhmm()});
   render();
 }
 function checkStock(){
@@ -311,10 +345,10 @@ function render(){
   $('kpis').innerHTML=[['Ventas de hoy',sol(S.sales)],['Pedidos en curso',act],['Ticket promedio',sol(S.count?S.sales/S.count:0)],['Alertas de stock',low,low?'warn':''],]
     .map(([l,v,c])=>`<div class="k ${c||''}"><span>${l}</span><b>${v}</b></div>`).join('');
   // kanban
-  const cols=[['Nuevo','Preparar'],['En preparación','Marcar listo'],['Listo','Entregado']];
+  const cols=B.cols;
   $('kan').innerHTML=cols.map(([h,b],i)=>{const os=S.orders.filter(o=>o.st===i);
     return `<div class="col"><h3><span>${h}</span><span>${os.length}</span></h3>${os.map(o=>{
-      const txt=`Hola ${o.name}, tu pedido #${o.id} de Pollería La Brasa está listo.`;
+      const txt=`Hola ${o.name}, tu pedido #${o.id} de ${B.name} está listo.`;
       const nw=!seen.has(o.id+'-'+o.st);seen.add(o.id+'-'+o.st);
       return `<div class="ord${nw?' nw':''}"><header><span>#${o.id} · ${esc(o.name)}</span><span>${sol(o.t)}</span></header>
       <p>${Object.entries(o.it).map(([k,q])=>q+'× '+esc(PM[k].n)).join(', ')}</p>
@@ -332,7 +366,7 @@ function render(){
 const f7=$('f7').querySelector('svg');
 function draw7(){
   const W=f7.clientWidth,H=f7.clientHeight;if(!W)return;
-  const vals=[...PAST,S.sales],mx=Math.max(...vals,2400)*1.12,pad=24,bw=(W-8)/7;
+  const vals=[...PAST,S.sales],mx=Math.max(...vals,B.floor)*1.12,pad=24,bw=(W-8)/7;
   const d=new Date(),lab=vals.map((_,i)=>{const x=new Date(d);x.setDate(d.getDate()-6+i);return i===6?'Hoy':x.toLocaleDateString('es-PE',{weekday:'short'}).replace('.','')});
   f7.innerHTML=vals.map((v,i)=>{const h=(H-pad*2)*v/mx,x=4+i*bw+bw*.18,w=bw*.64,y=H-pad-h,today=i===6;
     return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${today?'var(--org)':'var(--blue)'}" opacity="${today?1:.75}"/>
@@ -351,7 +385,7 @@ $('inv').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
 function rand(a){return a[Math.floor(Math.random()*a.length)]}
 function randomOrder(){
   for(let tries=0;tries<8;tries++){const it={};const n=1+Math.floor(Math.random()*2);
-    for(let i=0;i<n;i++){const p=rand(['q','q','m','m','e','c','g','f']);it[p]=(it[p]||0)+1}
+    for(let i=0;i<n;i++){const p=rand(B.mix);it[p]=(it[p]||0)+1+Math.floor(Math.random()*(B.qmax[p]||1))}
     if(place(rand(NAMES),rand(CH),it,0))return true}
   return false;
 }
@@ -370,9 +404,9 @@ $('close').addEventListener('click',()=>{
   const rows=Object.entries(S.sold).sort((a,b)=>b[1]*PM[b[0]].p-a[1]*PM[a[0]].p);
   const low=Object.values(S.inv).filter(v=>v.s<v.min);
   const date=new Date().toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'});
-  const txt=[`Cierre de caja · Pollería La Brasa · ${date}`,...rows.map(([k,q])=>`${q}× ${PM[k].n}: ${sol(q*PM[k].p)}`),`Total: ${sol(S.sales)} en ${S.count} pedidos`,
+  const txt=[`Cierre de caja · ${B.name} · ${date}`,...rows.map(([k,q])=>`${q}× ${PM[k].n}: ${sol(q*PM[k].p)}`),`Total: ${sol(S.sales)} en ${S.count} pedidos`,
     ...Object.entries(S.byCh).map(([c,v])=>`${c}: ${sol(v)}`),low.length?`Reponer: ${low.map(v=>v.n).join(', ')}`:'Stock sobre el mínimo'].join('\n');
-  $('ov').innerHTML=`<div class="tk" role="dialog" aria-modal="true" aria-labelledby="tkh"><h2 id="tkh">Cierre de caja</h2><p class="c">Pollería La Brasa · ${esc(date)} · ${hhmm()}</p>
+  $('ov').innerHTML=`<div class="tk" role="dialog" aria-modal="true" aria-labelledby="tkh"><h2 id="tkh">Cierre de caja</h2><p class="c">${esc(B.name)} · ${esc(date)} · ${hhmm()}</p>
   <table>${rows.map(([k,q])=>`<tr><td>${q}× ${esc(PM[k].n)}</td><td>${sol(q*PM[k].p)}</td></tr>`).join('')}
   <tr class="tot"><td>Total del día</td><td>${sol(S.sales)}</td></tr></table>
   <h3>Por canal · ${S.count} pedidos</h3><table>${Object.entries(S.byCh).map(([c,v])=>`<tr><td>${esc(c)}</td><td>${sol(v)}</td></tr>`).join('')}</table>
@@ -449,10 +483,14 @@ const roC=new ResizeObserver(drawC);roC.observe(fc);
 for(const id of['sc','sk','sm','sr'])$(id).addEventListener('input',sim);
 
 /* ---------- Rutas ---------- */
-function route(){const s=location.hash==='#simulador';$('v-demo').hidden=s;$('v-sim').hidden=!s;
+function route(){const s=location.hash==='#simulador';
+  if(!s){const k=location.hash==='#ferreteria'?'fe':'po';if(!S||B.key!==k){B=BIZ[k];stopRush();$('toasts').innerHTML='';$('ov').hidden=true;seen=new Set();init()}}
+  $('t-demo').setAttribute('href',B.key==='fe'?'#ferreteria':'#demo');
+  for(const a of $('seg').querySelectorAll('a'))a.toggleAttribute('aria-current',a.dataset.b===B.key);
+  $('v-demo').hidden=s;$('v-sim').hidden=!s;
   $('t-demo').toggleAttribute('aria-current',!s);$('toasts').hidden=s;$('t-sim').toggleAttribute('aria-current',s);if(s)drawC();else draw7()}
 addEventListener('hashchange',route);
-init();sim();route();
+sim();route();
 }
 </script>
 </body>
