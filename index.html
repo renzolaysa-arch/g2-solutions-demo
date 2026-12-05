@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>G2 Solutions · Demo</title>
+<title>G2 Solutions · Automatización para MYPES</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
 <style>
@@ -41,6 +41,7 @@ h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0 0 6px;text-wrap:ba
 .seg{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;margin-top:12px}
 .seg span{font-size:13px;color:var(--mute);font-weight:600;padding:0 6px 0 10px}
 .seg a{text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;padding:0 16px;min-height:40px;border-radius:999px;display:flex;align-items:center}
+.seg a:hover{background:var(--bg)}
 .seg a[aria-current]{background:var(--ink);color:var(--bg)}
 [hidden]{display:none!important}
 /* demo */
@@ -110,6 +111,38 @@ h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0 0 6px;text-wrap:ba
 .tk .tot td{font-weight:800;font-size:18px;border:0;padding-top:10px}
 .tk h3{font-size:13px;margin:14px 0 4px;color:#555}
 .tk .acts{margin-top:14px;justify-content:center}.tk .b2{background:#eee;border-color:#ddd;color:#111}
+/* inicio */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:center}
+.eyebrow{color:var(--org);font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px}
+.hero h1{font-size:clamp(34px,5vw,62px);line-height:1.02;margin-bottom:16px}
+.hero .sub{font-size:clamp(16px,1.5vw,19px)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:24px}
+.cta .seg{margin-top:0}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.photo{margin:0;border-radius:28px;overflow:hidden;box-shadow:0 24px 50px #0f1f3a40;background:#0f1f3a}
+.photo img{display:block;width:100%;height:auto;aspect-ratio:1220/1200;object-fit:cover}
+.photo figcaption{color:#c9d5ee;font-size:13px;padding:10px 16px}
+.sec{margin-top:clamp(40px,6vw,72px)}
+.sec>h2{font-size:clamp(24px,2.8vw,34px);letter-spacing:-.02em;margin:0 0 6px}
+.sec>.sub{margin-bottom:20px}
+.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.feat .card h3{margin:10px 0 6px;font-size:18px}.feat .card p{margin:0;color:var(--mute);font-size:15px}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--panel);display:grid;place-items:center;color:var(--blue)}
+.ico svg{width:24px;height:24px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;counter-reset:st;padding:0;margin:0;list-style:none}
+.steps li{background:var(--panel);border-radius:14px;padding:14px 16px;font-weight:700;counter-increment:st}
+.steps li::before{content:counter(st);display:block;color:var(--blue);font-size:26px;font-weight:800;line-height:1.1}
+.price{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:760px}
+.price .card b{display:block;font-size:clamp(30px,3.4vw,42px);font-weight:800;letter-spacing:-.02em}
+.price .card b small{font-size:16px;color:var(--mute);font-weight:600}
+.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mem{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:14px}
+.mem .av{width:48px;height:48px;font-size:16px;background:var(--blue);color:#fff}
+.mem b{display:block;line-height:1.25}.mem small{color:var(--mute);font-size:13px}
+.foot{margin-top:clamp(40px,6vw,72px);padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+@media(max-width:1100px){.team{grid-template-columns:repeat(3,minmax(0,1fr))}.feat{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.team{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,1fr)}.photo{max-width:520px}}
+@media(max-width:600px){.feat,.price,.team{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* simulador */
 .sim{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
 .ctl{background:var(--panel);border-radius:16px;padding:18px}
@@ -147,12 +180,69 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 </head>
 <body>
 <header class="top">
-  <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#1f4fff"/><path d="M27 14.5a8.5 8.5 0 1 0 1 7.5h-8" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><circle cx="29" cy="11" r="3" fill="#ff8a3d"/></svg>G2 Solutions</div>
-  <nav class="tabs" aria-label="Secciones"><a href="#demo" id="t-demo">Demo en vivo</a><a href="#simulador" id="t-sim">Simulador de escenarios</a></nav>
+  <a class="logo" href="#inicio" style="color:inherit;text-decoration:none"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#1f4fff"/><path d="M27 14.5a8.5 8.5 0 1 0 1 7.5h-8" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><circle cx="29" cy="11" r="3" fill="#ff8a3d"/></svg>G2 Solutions</a>
+  <nav class="tabs" aria-label="Secciones"><a href="#inicio" id="t-home">Inicio</a><a href="#demo" id="t-demo">Demo en vivo</a><a href="#simulador" id="t-sim">Simulador de escenarios</a></nav>
 </header>
 
 <main>
-<section id="v-demo" class="band">
+<section id="v-home" class="band" hidden>
+  <div class="hero">
+    <div>
+      <p class="eyebrow">Automatización para MYPES de Lima</p>
+      <h1>Hacemos que el sistema trabaje por el emprendedor</h1>
+      <p class="sub">Pedidos, inventario y avisos por WhatsApp Business en un solo panel, con auditoría en tu local, capacitación paso a paso y soporte continuo.</p>
+      <div class="cta">
+        <div class="seg" role="group" aria-label="Ver la demo en un negocio"><span>Ver la demo en</span><a href="#demo">Pollería</a><a href="#ferreteria">Ferretería</a></div>
+        <a class="btn b2" href="#simulador">Simulador de escenarios</a>
+      </div>
+    </div>
+    <figure class="photo"><img src="img/equipo.jpg" width="1220" height="1200" alt="Equipo de G2 Solutions"><figcaption>Equipo G2 Solutions · FISI · UNMSM</figcaption></figure>
+  </div>
+
+  <div class="sec">
+    <h2>Cuatro funciones que trabajan solas</h2>
+    <p class="sub">Todo en un panel web y móvil que no exige conocimientos técnicos.</p>
+    <div class="feat">
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></div><h3>Pedidos y ventas</h3><p>Comandas digitales al instante, en local o delivery, y cierre de caja rápido.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div><h3>Inventario en tiempo real</h3><p>Descuento automático de stock, alertas de stock mínimo y productos de mayor rotación.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg></div><h3>Avisos por WhatsApp</h3><p>Confirmaciones, estado de preparación y avisos de recojo sin intervención manual.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><h3>Capacitación y soporte</h3><p>Auditoría en el local, configuración a medida y acompañamiento al personal.</p></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Cómo trabajamos</h2>
+    <p class="sub">Implementamos sin detener tus ventas.</p>
+    <ol class="steps"><li>Analizar tu negocio</li><li>Encontrar cuellos de botella</li><li>Diseñar la solución</li><li>Implementar sin detener ventas</li><li>Acompañar y dar soporte</li></ol>
+  </div>
+
+  <div class="sec">
+    <h2>Planes mensuales</h2>
+    <p class="sub">Precios sin IGV. Implementación de S/ 300 a S/ 600, con 50 % de descuento el primer año.</p>
+    <div class="price">
+      <div class="card"><h3 style="margin:0 0 4px">Plan Básico</h3><b>S/ 150 <small>al mes</small></b></div>
+      <div class="card"><h3 style="margin:0 0 4px">Plan Estándar</h3><b>S/ 300 <small>al mes</small></b></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Nuestro equipo</h2>
+    <p class="sub">Siete socios de la FISI-UNMSM organizados por funciones.</p>
+    <div class="team">
+      <div class="mem"><div class="av" aria-hidden="true">ER</div><div><b>Elvis Ramirez Jorge</b><small>Operaciones y TI</small></div></div>
+      <div class="mem"><div class="av" aria-hidden="true">RL</div><div><b>Renzo Layza Santivañez</b><small>Administración y Finanzas</small></div></div>
+      <div class="mem"><div class="av" aria-hidden="true">CC</div><div><b>Carlos Castro Midorikawa</b><small>Comercial y Marketing</small></div></div>
+      <div class="mem"><div class="av" aria-hidden="true">AP</div><div><b>Abraham Pacheco Garrido</b><small>Comercial y Marketing</small></div></div>
+      <div class="mem"><div class="av" aria-hidden="true">AR</div><div><b>Angello Ramos López</b><small>Operaciones y TI</small></div></div>
+      <div class="mem"><div class="av" aria-hidden="true">BQ</div><div><b>Bruno Quispe Ortiz</b><small>Operaciones y TI</small></div></div>
+      <div class="mem"><div class="av" aria-hidden="true">LV</div><div><b>Luis Vega Valdivia</b><small>Administración y Finanzas</small></div></div>
+    </div>
+  </div>
+
+  <footer class="foot"><span>G2 Solutions · Universidad Nacional Mayor de San Marcos · FISI</span><span>Curso de Emprendimiento · Ciclo 2026-2 · Docente: Jhonathan Aguilar Coronel</span></footer>
+</section>
+
+<section id="v-demo" class="band" hidden>
   <div class="bar">
     <div>
       <h1>Pedidos, stock y avisos por WhatsApp en un solo panel</h1>
@@ -483,14 +573,15 @@ const roC=new ResizeObserver(drawC);roC.observe(fc);
 for(const id of['sc','sk','sm','sr'])$(id).addEventListener('input',sim);
 
 /* ---------- Rutas ---------- */
-function route(){const s=location.hash==='#simulador';
-  if(!s){const k=location.hash==='#ferreteria'?'fe':'po';if(!S||B.key!==k){B=BIZ[k];stopRush();$('toasts').innerHTML='';$('ov').hidden=true;seen=new Set();init()}}
+function route(){const h=location.hash,s=h==='#simulador',home=!s&&h!=='#demo'&&h!=='#ferreteria';
+  $('v-home').hidden=!home;$('t-home').toggleAttribute('aria-current',home);
+  if(!s&&!home){const k=location.hash==='#ferreteria'?'fe':'po';if(!S||B.key!==k){B=BIZ[k];stopRush();$('toasts').innerHTML='';$('ov').hidden=true;seen=new Set();init()}}
   $('t-demo').setAttribute('href',B.key==='fe'?'#ferreteria':'#demo');
   for(const a of $('seg').querySelectorAll('a'))a.toggleAttribute('aria-current',a.dataset.b===B.key);
-  $('v-demo').hidden=s;$('v-sim').hidden=!s;
-  $('t-demo').toggleAttribute('aria-current',!s);$('toasts').hidden=s;$('t-sim').toggleAttribute('aria-current',s);if(s)drawC();else draw7()}
+  $('v-demo').hidden=s||home;$('v-sim').hidden=!s;
+  $('t-demo').toggleAttribute('aria-current',!s&&!home);$('toasts').hidden=s||home;if(home)stopRush();$('t-sim').toggleAttribute('aria-current',s);if(s)drawC();else draw7()}
 addEventListener('hashchange',route);
-sim();route();
+init();sim();route();
 }
 </script>
 </body>
