@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G2 Solutions · Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+/* VOICE: producto real en una demo de clase: seguro, limpio, sin adornos.
+   IDEA: el mostrador de una pollería limeña manejado por el panel de G2; el cierre sale como ticket.
+   PICTURE: la app funcionando (celular con pedidos + panel) y el simulador con su curva de caja.
+   COLOUR and TYPE: azul marino G2 dominante, azul eléctrico de apoyo, naranja brasa para alertas; Manrope.
+   LAYOUT: barra marina con pestañas; celular a la izquierda, panel a la derecha; se apila en móvil. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1424);--panel:light-dark(#f2f4f9,#111c30);--ink:light-dark(#0f1f3a,#e8edf7);
+--mute:light-dark(#56637b,#9cadc9);--line:light-dark(#dfe5ef,#22314c);--blue:light-dark(#1f4fff,#7593ff);
+--org:light-dark(#d9480f,#ff8a3d);--orgbg:light-dark(#fff1e8,#3a2112);--ok:light-dark(#0b7a53,#3fd29b);
+--okbg:light-dark(#e3f6ee,#0f3326);--bad:light-dark(#c92a2a,#ff7b7b);--badbg:light-dark(#fdeaea,#3a1616);
+--chat:light-dark(#efeae2,#0b141a);--bout:light-dark(#d9fdd3,#005c4b);--bin:light-dark(#ffffff,#202c33);--wa:light-dark(#075e54,#202c33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:700}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{background:#0f1f3a;color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.01em}
+.logo svg{width:34px;height:34px}
+.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tabs a{color:#c9d5ee;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;min-height:44px;display:flex;align-items:center}
+.tabs a[aria-current]{background:#fff;color:#0f1f3a}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1440px;margin:0 auto}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0 0 6px;text-wrap:balance;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0;max-width:70ch}
+.note{color:var(--mute);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.b1{background:var(--blue);color:#fff}.b2{background:var(--panel);border:1px solid var(--line)}
+.b3{background:var(--org);color:#fff}
+[hidden]{display:none!important}
+/* demo */
+.demo{display:grid;grid-template-columns:350px minmax(0,1fr);gap:22px;align-items:start}
+.phone{background:#10141b;border-radius:38px;padding:12px;box-shadow:0 18px 40px #0f1f3a40;position:sticky;top:12px}
+.scr{border-radius:28px;overflow:hidden;background:var(--chat);height:640px;display:flex;flex-direction:column}
+.wa{background:var(--wa);color:#fff;padding:14px 16px 12px;display:flex;gap:10px;align-items:center}
+.av{width:38px;height:38px;border-radius:50%;background:#ff8a3d;display:grid;place-items:center;font-weight:800;color:#3a1600;flex:none}
+.wa b{display:block;line-height:1.2}.wa small{opacity:.8;font-size:13px}
+.msgs{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:86%;padding:7px 10px 5px;border-radius:10px;font-size:14px;line-height:1.4;background:var(--bin);box-shadow:0 1px 1px #0000001a}
+.m.o{align-self:flex-end;background:var(--bout)}
+.m small{display:block;text-align:right;font-size:11px;color:var(--mute);margin-top:2px}
+.m.auto small::before{content:"Automático · G2  "}
+.menu{background:var(--bin);border-top:1px solid var(--line);padding:8px 10px 10px;max-height:330px;overflow-y:auto}
+.it{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px}
+.it span{flex:1}.it em{font-style:normal;color:var(--mute);white-space:nowrap}
+.q{display:flex;align-items:center;gap:4px}
+.q button{min-height:36px;width:36px;padding:0;border-radius:50%;background:var(--panel);border:1px solid var(--line)}
+.q output{width:18px;text-align:center;font-weight:800}
+.it.off{opacity:.45}
+.send{display:flex;gap:6px;margin-top:6px}
+.send input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:22px;padding:0 14px;background:var(--bg);font-size:16px}
+.send button{border-radius:22px;background:#00a884;color:#fff;white-space:nowrap}
+.send button:disabled{opacity:.5;cursor:default}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.k{background:var(--panel);border-radius:14px;padding:14px 16px}
+.k span{font-size:13px;color:var(--mute);font-weight:600}
+.k b{display:block;font-size:clamp(22px,2.4vw,30px);font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.k.warn{background:var(--orgbg)}.k.warn b{color:var(--org)}
+.grid{display:grid;gap:16px}
+.stack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{font-size:17px;margin:0 0 12px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card h2 small{font-weight:600;color:var(--mute);font-size:13px}
+.kan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.col{background:var(--panel);border-radius:12px;padding:8px;min-height:220px}
+.col h3{font-size:13px;margin:2px 4px 8px;color:var(--mute);display:flex;justify-content:space-between}
+.ord{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:8px;font-size:13px}.ord.nw{animation:pop .35s ease}
+.ord header{display:flex;justify-content:space-between;gap:6px;font-weight:800;font-size:14px}.ord header span:last-child{white-space:nowrap}
+.ord p{margin:3px 0 6px;color:var(--mute)}
+.ord .chip{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--panel);color:var(--mute);white-space:nowrap}
+.ord .chip.me{background:var(--blue);color:#fff}
+.ord button{min-height:36px;width:100%;font-size:13px;background:var(--blue);color:#fff;padding:0 8px}
+.ord a{display:block;text-align:center;font-size:12px;margin-top:6px;color:var(--ok);font-weight:700}
+@keyframes pop{from{transform:translateY(-6px);opacity:0}}
+.inv{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px;align-items:center}
+.row b{font-weight:700}.row em{font-style:normal;white-space:nowrap;font-weight:700}
+.track{grid-column:1/-1;height:10px;border-radius:5px;background:var(--panel);position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--ok);border-radius:5px;transition:width .4s}
+.track s{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
+.row.low em{color:var(--org)}.row.low .track i{background:var(--org)}
+.row button{min-height:32px;font-size:12px;padding:0 10px;background:var(--panel);border:1px solid var(--line)}
+.rk{display:grid;gap:8px;font-size:14px}
+.rk div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+.rk i{grid-column:1/-1;height:8px;border-radius:4px;background:var(--blue);transition:width .4s}
+.fig{position:relative;min-height:170px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;z-index:9;max-width:min(380px,calc(100vw - 32px))}
+.toast{background:#0f1f3a;color:#fff;border-left:5px solid #ff8a3d;border-radius:10px;padding:12px 14px;font-size:14px;box-shadow:0 10px 30px #0005;animation:pop .3s}
+.toast b{display:block}
+.ov{position:fixed;inset:0;background:#0b1424b3;display:grid;place-items:center;z-index:10;padding:16px}
+.tk{background:#fffdf7;color:#1c1c1c;width:min(420px,100%);max-height:92vh;overflow-y:auto;padding:22px 22px 18px;border-radius:6px;font-size:14px;box-shadow:0 20px 50px #0008}
+.tk h2{text-align:center;margin:0;font-size:20px}.tk .c{text-align:center;color:#666;margin:2px 0 12px}
+.tk table{width:100%;border-collapse:collapse}.tk td{padding:4px 0;border-bottom:1px dashed #ccc}
+.tk td:last-child,.tk th:last-child{text-align:right;white-space:nowrap}
+.tk .tot td{font-weight:800;font-size:18px;border:0;padding-top:10px}
+.tk h3{font-size:13px;margin:14px 0 4px;color:#555}
+.tk .acts{margin-top:14px;justify-content:center}.tk .b2{background:#eee;border-color:#ddd;color:#111}
+/* simulador */
+.sim{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
+.ctl{background:var(--panel);border-radius:16px;padding:18px}
+.sl{margin-bottom:18px}
+.sl label{display:flex;justify-content:space-between;font-weight:700;font-size:15px;gap:8px}
+.sl label output{color:var(--blue);white-space:nowrap}
+.sl small{color:var(--mute);font-size:13px}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px;margin:2px 0}
+.pre{display:flex;flex-wrap:wrap;gap:6px}
+.pre button{min-height:38px;font-size:13px;padding:0 12px;background:var(--bg);border:1px solid var(--line)}
+.pre button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ver{border-radius:16px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;margin-bottom:14px}
+.ver.ok{background:var(--okbg)}.ver.warn{background:var(--orgbg)}.ver.bad{background:var(--badbg)}
+.ver .v{font-size:clamp(30px,4.6vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.05;white-space:nowrap}
+.ver .t{font-weight:800;font-size:20px}
+.ver.ok .t{color:var(--ok)}.ver.warn .t{color:var(--org)}.ver.bad .t{color:var(--bad)}
+.ver p{flex-basis:100%;margin:0;color:var(--mute);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.tiles .k b{font-size:clamp(18px,2vw,24px)}
+.tiles .k small{display:block;font-size:12px;color:var(--mute)}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+.t th,.t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.t th:first-child,.t td:first-child{text-align:left;white-space:normal}
+.t thead th{font-size:13px;color:var(--mute)}
+.t tr.hl td{font-weight:800}
+.scroll{overflow-x:auto}
+.leg{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:4px;flex-wrap:wrap}
+.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;background:var(--blue)}
+.leg i.d{background:none;border-top:2px dashed var(--mute)}
+@media(max-width:1100px){.stack{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stack>:last-child{grid-column:1/-1}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.demo,.sim{grid-template-columns:minmax(0,1fr)}.phone{position:static;max-width:360px;width:100%;margin:0 auto}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.stack{grid-template-columns:minmax(0,1fr)}.kan{grid-template-columns:minmax(0,1fr)}.col{min-height:0}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.scr{height:600px}.tabs{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#1f4fff"/><path d="M27 14.5a8.5 8.5 0 1 0 1 7.5h-8" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><circle cx="29" cy="11" r="3" fill="#ff8a3d"/></svg>G2 Solutions</div>
+  <nav class="tabs" aria-label="Secciones"><a href="#demo" id="t-demo">Demo en vivo</a><a href="#simulador" id="t-sim">Simulador de escenarios</a></nav>
+</header>
+
+<main>
+<section id="v-demo" class="band">
+  <div class="bar">
+    <div>
+      <h1>Pedidos, stock y avisos por WhatsApp en un solo panel</h1>
+      <p class="sub">Haz un pedido desde el celular y mira cómo el panel lo registra, descuenta el stock y avisa al cliente solo.</p>
+    </div>
+    <div class="acts">
+      <button class="b3" id="rush">Simular hora punta</button>
+      <button class="b1" id="close">Cierre de caja</button>
+      <button class="b2" id="reset">Reiniciar demo</button>
+    </div>
+  </div>
+  <div class="demo">
+    <div class="phone" aria-label="Celular del cliente">
+      <div class="scr">
+        <div class="wa"><div class="av">LB</div><div><b>Pollería La Brasa</b><small>Pedidos por WhatsApp · atendido por G2</small></div></div>
+        <div class="msgs" id="msgs" aria-live="polite"></div>
+        <div class="menu">
+          <div id="menu"></div>
+          <form class="send" id="sendf">
+            <input id="cname" placeholder="Tu nombre" autocomplete="off" maxlength="18" aria-label="Nombre del cliente">
+            <button id="sendb" type="submit">Enviar <span id="ctot"></span></button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="kpis" id="kpis"></div>
+      <div class="grid">
+        <div class="card">
+          <h2>Pedidos en curso <small>Clic para avanzar: cada cambio avisa al cliente</small></h2>
+          <div class="kan" id="kan"></div>
+        </div>
+        <div class="stack">
+          <div class="card"><h2>Inventario <small>La raya marca el stock mínimo</small></h2><div class="inv" id="inv"></div></div>
+          <div class="card"><h2>Ventas de los últimos 7 días <small>Hoy se actualiza en vivo</small></h2><div class="fig" id="f7"><svg></svg></div></div>
+          <div class="card"><h2>Más vendidos hoy</h2><div class="rk" id="rk"></div></div>
+        </div>
+      </div>
+      <p class="note">Pollería La Brasa es un negocio ficticio; precios, stock y ventas son datos de ejemplo para la demostración.</p>
+    </div>
+  </div>
+</section>
+
+<section id="v-sim" class="band" hidden>
+  <div class="bar"><div>
+    <h1>¿Sigue siendo viable si el mercado se complica?</h1>
+    <p class="sub">Mueve los supuestos del plan y mira cómo cambian el VAN, la TIR y la caja. El punto de partida es el escenario base del plan financiero.</p>
+  </div></div>
+  <div class="sim">
+    <div class="ctl">
+      <div class="sl"><label for="sc">Clientes frente al plan <output id="oc"></output></label><input type="range" id="sc" min="50" max="150" step="5" value="100"><small id="hc"></small></div>
+      <div class="sl"><label for="sk">Costos frente al plan <output id="ok"></output></label><input type="range" id="sk" min="80" max="140" step="2" value="100"><small>Costos fijos y costo variable de S/ 20 por cliente</small></div>
+      <div class="sl"><label for="sm">Clientes en Plan Estándar <output id="om"></output></label><input type="range" id="sm" min="0" max="100" step="5" value="40"><small id="hm"></small></div>
+      <div class="sl"><label for="sr">Costo de oportunidad (COK) <output id="or"></output></label><input type="range" id="sr" min="10" max="40" step="1" value="20"><small>Tasa con la que se descuenta el flujo</small></div>
+      <div class="pre" id="pre"></div>
+    </div>
+    <div>
+      <div class="ver" id="ver"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="card">
+        <h2>Flujo económico acumulado y descontado <small>¿En qué año se recupera la inversión?</small></h2>
+        <div class="fig" id="fc" style="min-height:240px"><svg></svg></div>
+        <div class="leg"><span><i></i>Escenario elegido</span><span><i class="d"></i>Escenario base</span></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h2>Detalle por año (S/)</h2>
+        <div class="scroll"><table class="t" id="tb"></table></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h2>Escenarios oficiales del plan</h2>
+        <div class="scroll"><table class="t">
+          <thead><tr><th>Indicador</th><th>Optimista</th><th>Base</th><th>Pesimista</th></tr></thead>
+          <tbody>
+            <tr><td>Clientes / costos</td><td>120 % / 100 %</td><td>100 % / 100 %</td><td>80 % / 110 %</td></tr>
+            <tr><td>VAN</td><td>S/ 92,544</td><td>S/ 47,833</td><td>-S/ 20,422</td></tr>
+            <tr><td>TIR</td><td>140 %</td><td>89 %</td><td>-23 %</td></tr>
+            <tr><td>Caja mínima Año 1</td><td>S/ 1,674</td><td>S/ 636</td><td>-S/ 2,614</td></tr>
+            <tr class="hl"><td>Veredicto</td><td>Viable</td><td>Viable</td><td>No viable sin ajustes</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">Cómo calcula el simulador: flujo económico anual armado con los estados financieros del plan (ventas, costos fijos, costo variable de S/ 20 por cliente al mes, depreciación de S/ 5,320 al año, impuesto a la renta de 10 %, y recupero de capital de trabajo y valor residual en el Año 3). El escenario base coincide con el plan. Los escenarios oficiales salen del flujo mensual, por eso el optimista y el pesimista del simulador difieren unos miles de soles. La caja mínima del Año 1 es una aproximación lineal hecha con los tres escenarios oficiales.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="ov" id="ov" hidden></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sol=n=>(n<0?'-':'')+'S/ '+Math.abs(Math.round(n)).toLocaleString('en-US');
+const hhmm=()=>new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});
+
+/* ---------- Demo ---------- */
+const P=[{id:'q',n:'1/4 de pollo + papas',p:19},{id:'m',n:'1/2 pollo + papas',p:35},{id:'e',n:'Pollo entero + papas',p:64},
+{id:'c',n:'Chaufa de pollo',p:18},{id:'g',n:'Gaseosa 1.5 L',p:10},{id:'f',n:'Porción de papas',p:9}];
+const PM=Object.fromEntries(P.map(p=>[p.id,p]));
+const REC={q:{pollo:.25,papas:1},m:{pollo:.5,papas:2},e:{pollo:1,papas:4},c:{arroz:1},g:{gas:1},f:{papas:1}};
+const INV0={pollo:{n:'Pollo a la brasa',u:'und.',s:12,min:5,re:10},papas:{n:'Papas fritas',u:'porc.',s:34,min:10,re:24},
+arroz:{n:'Arroz chaufa',u:'porc.',s:10,min:4,re:10},gas:{n:'Gaseosa 1.5 L',u:'bot.',s:9,min:4,re:12}};
+const NAMES=['Lucía','Jorge','Carmen','Miguel','Rosa','Diego','Ana','Pedro','Milagros','Kevin','Flor','Raúl'];
+const CH=['WhatsApp','Mostrador','Delivery'];
+const PAST=[1180,1340,960,1420,1650,2210];
+let S,rushT=null,seen=new Set();
+
+function init(){
+  S={orders:[],seq:41,inv:JSON.parse(JSON.stringify(INV0)),cap:{},sold:{},sales:0,count:0,cart:{},chat:[],alerted:new Set(),notif:0,byCh:{}};
+  for(const k in S.inv)S.cap[k]=S.inv[k].s;
+  S.chat.push({o:0,a:1,t:'¡Hola! Soy el asistente de Pollería La Brasa. Elige tu pedido abajo y te aviso por aquí cuando esté listo.',h:hhmm()});
+  place('Carmen','Mostrador',{m:1,g:1},0,3);place('Jorge','Delivery',{e:1},0,3);place('Rosa','WhatsApp',{q:2,c:1},0,3);
+  place('Miguel','WhatsApp',{m:1,f:1},0,1);place('Ana','Mostrador',{q:1,g:1},0,0);
+  S.notif=0;S.alerted=new Set(Object.keys(S.inv).filter(k=>S.inv[k].s<S.inv[k].min));
+  render();
+}
+const total=it=>Object.entries(it).reduce((a,[k,q])=>a+PM[k].p*q,0);
+function need(it){const n={};for(const[k,q]of Object.entries(it))for(const[r,v]of Object.entries(REC[k]))n[r]=(n[r]||0)+v*q;return n}
+const canMake=it=>Object.entries(need(it)).every(([r,v])=>S.inv[r].s+1e-9>=v);
+function place(name,ch,it,mine,st=0){
+  if(!canMake(it))return false;
+  for(const[r,v]of Object.entries(need(it)))S.inv[r].s=Math.round((S.inv[r].s-v)*100)/100;
+  for(const[k,q]of Object.entries(it))S.sold[k]=(S.sold[k]||0)+q;
+  const t=total(it);S.sales+=t;S.count++;S.byCh[ch]=(S.byCh[ch]||0)+t;
+  const o={id:++S.seq,name,ch,it,t,st,mine};S.orders.push(o);
+  if(ch!=='Mostrador')S.notif++;
+  if(mine){
+    S.chat.push({o:1,t:Object.entries(it).map(([k,q])=>q+'× '+PM[k].n).join('\n'),h:hhmm()});
+    S.chat.push({o:0,a:1,t:`Recibido, ${name}. Tu pedido #${o.id} suma ${sol(t)}. Te aviso cuando entre a cocina.`,h:hhmm()});
+  }
+  checkStock();return true;
+}
+function advance(id){
+  const o=S.orders.find(x=>x.id===id);if(!o)return;o.st++;
+  if(o.st<3&&o.ch!=='Mostrador')S.notif++;
+  if(o.mine&&o.st===1)S.chat.push({o:0,a:1,t:`Tu pedido #${o.id} ya está en preparación.`,h:hhmm()});
+  if(o.mine&&o.st===2)S.chat.push({o:0,a:1,t:o.ch==='Delivery'?`Tu pedido #${o.id} salió en camino.`:`Tu pedido #${o.id} está listo para recojo. ¡Buen provecho!`,h:hhmm()});
+  render();
+}
+function checkStock(){
+  for(const[k,v]of Object.entries(S.inv)){
+    if(v.s<v.min&&!S.alerted.has(k)){S.alerted.add(k);S.notif++;toast('Alerta de stock mínimo',`${v.n}: quedan ${fmtQ(v.s)} ${v.u} (mínimo ${v.min}). Se avisó al dueño por WhatsApp.`)}
+    else if(v.s>=v.min)S.alerted.delete(k);
+  }
+}
+const fmtQ=n=>Number.isInteger(n)?n:n.toFixed(2).replace(/0$/,'');
+function toast(t,m){const d=document.createElement('div');d.className='toast';d.innerHTML=`<b>${esc(t)}</b>${esc(m)}`;$('toasts').append(d);setTimeout(()=>d.remove(),6000)}
+
+function render(){
+  // chat
+  $('msgs').innerHTML=S.chat.map(c=>`<div class="m${c.o?' o':''}${c.a?' auto':''}">${esc(c.t).replace(/\n/g,'<br>')}<small>${esc(c.h)}</small></div>`).join('');
+  $('msgs').scrollTop=1e6;
+  // menu
+  $('menu').innerHTML=P.map(p=>{const q=S.cart[p.id]||0;const ok=canMake({...S.cart,[p.id]:q+1});
+    return `<div class="it${!ok&&!q?' off':''}"><span>${esc(p.n)}${!ok&&!q?' · agotado':''}</span><em>${sol(p.p)}</em><div class="q"><button type="button" data-d="${p.id}" aria-label="Quitar ${esc(p.n)}">−</button><output>${q}</output><button type="button" data-a="${p.id}" ${ok?'':'disabled'} aria-label="Agregar ${esc(p.n)}">+</button></div></div>`}).join('');
+  const ct=total(S.cart);$('ctot').textContent=ct?sol(ct):'';$('sendb').disabled=!ct;
+  // kpis
+  const act=S.orders.filter(o=>o.st<3).length,low=Object.values(S.inv).filter(v=>v.s<v.min).length;
+  $('kpis').innerHTML=[['Ventas de hoy',sol(S.sales)],['Pedidos en curso',act],['Ticket promedio',sol(S.count?S.sales/S.count:0)],['Alertas de stock',low,low?'warn':''],]
+    .map(([l,v,c])=>`<div class="k ${c||''}"><span>${l}</span><b>${v}</b></div>`).join('');
+  // kanban
+  const cols=[['Nuevo','Preparar'],['En preparación','Marcar listo'],['Listo','Entregado']];
+  $('kan').innerHTML=cols.map(([h,b],i)=>{const os=S.orders.filter(o=>o.st===i);
+    return `<div class="col"><h3><span>${h}</span><span>${os.length}</span></h3>${os.map(o=>{
+      const txt=`Hola ${o.name}, tu pedido #${o.id} de Pollería La Brasa está listo.`;
+      const nw=!seen.has(o.id+'-'+o.st);seen.add(o.id+'-'+o.st);
+      return `<div class="ord${nw?' nw':''}"><header><span>#${o.id} · ${esc(o.name)}</span><span>${sol(o.t)}</span></header>
+      <p>${Object.entries(o.it).map(([k,q])=>q+'× '+esc(PM[k].n)).join(', ')}</p>
+      <p><span class="chip${o.mine?' me':''}">${o.mine?'Desde el celular':esc(o.ch)}</span></p>
+      <button data-o="${o.id}">${b} →</button>${i===2&&o.ch!=='Mostrador'?`<a href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Abrir este aviso en WhatsApp real</a>`:''}</div>`}).join('')}</div>`}).join('');
+  // inventario
+  $('inv').innerHTML=Object.entries(S.inv).map(([k,v])=>{const cap=Math.max(S.cap[k],v.s);const low=v.s<v.min;
+    return `<div class="row${low?' low':''}"><b>${esc(v.n)}</b><em>${fmtQ(v.s)} ${v.u}${low?` <button data-r="${k}">Reponer +${v.re}</button>`:''}</em>
+    <div class="track"><i style="width:${Math.max(0,v.s/cap*100)}%"></i><s style="left:${v.min/cap*100}%"></s></div></div>`}).join('');
+  // ranking
+  const rk=Object.entries(S.sold).sort((a,b)=>b[1]-a[1]).slice(0,5);const mx=rk.length?rk[0][1]:1;
+  $('rk').innerHTML=rk.map(([k,q])=>`<div><span>${esc(PM[k].n)}</span><b>${q}</b><i style="width:${q/mx*100}%"></i></div>`).join('')||'<p class="note">Aún no hay ventas hoy.</p>';
+  draw7();
+}
+const f7=$('f7').querySelector('svg');
+function draw7(){
+  const W=f7.clientWidth,H=f7.clientHeight;if(!W)return;
+  const vals=[...PAST,S.sales],mx=Math.max(...vals,2400)*1.12,pad=24,bw=(W-8)/7;
+  const d=new Date(),lab=vals.map((_,i)=>{const x=new Date(d);x.setDate(d.getDate()-6+i);return i===6?'Hoy':x.toLocaleDateString('es-PE',{weekday:'short'}).replace('.','')});
+  f7.innerHTML=vals.map((v,i)=>{const h=(H-pad*2)*v/mx,x=4+i*bw+bw*.18,w=bw*.64,y=H-pad-h,today=i===6;
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${today?'var(--org)':'var(--blue)'}" opacity="${today?1:.75}"/>
+    ${W>360||today?`<text x="${x+w/2}" y="${y-6}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${Math.round(v).toLocaleString('en-US')}</text>`:''}
+    <text x="${x+w/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mute)">${lab[i]}</text>`}).join('');
+}
+const ro7=new ResizeObserver(draw7);ro7.observe(f7);
+
+$('menu').addEventListener('click',e=>{const a=e.target.closest('[data-a]'),d=e.target.closest('[data-d]');
+  if(a){S.cart[a.dataset.a]=(S.cart[a.dataset.a]||0)+1}
+  else if(d&&S.cart[d.dataset.d]){if(--S.cart[d.dataset.d]===0)delete S.cart[d.dataset.d]}else return;render()});
+$('sendf').addEventListener('submit',e=>{e.preventDefault();if(!total(S.cart))return;
+  const n=$('cname').value.trim()||'Cliente';if(place(n,'WhatsApp',S.cart,1)){S.cart={}}render()});
+$('kan').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)advance(+b.dataset.o)});
+$('inv').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const v=S.inv[b.dataset.r];v.s+=v.re;S.cap[b.dataset.r]=Math.max(S.cap[b.dataset.r],v.s);checkStock();render()});
+function rand(a){return a[Math.floor(Math.random()*a.length)]}
+function randomOrder(){
+  for(let tries=0;tries<8;tries++){const it={};const n=1+Math.floor(Math.random()*2);
+    for(let i=0;i<n;i++){const p=rand(['q','q','m','m','e','c','g','f']);it[p]=(it[p]||0)+1}
+    if(place(rand(NAMES),rand(CH),it,0))return true}
+  return false;
+}
+function stopRush(){clearInterval(rushT);rushT=null;$('rush').textContent='Simular hora punta'}
+$('rush').addEventListener('click',()=>{
+  if(rushT){stopRush();return}
+  let n=0;$('rush').textContent='Detener hora punta';
+  rushT=setInterval(()=>{n++;
+    if(n<=14)randomOrder();
+    if(n%3===0&&S.orders.filter(x=>x.st<3).length>2){
+      for(const st of[2,1,0]){const o=S.orders.filter(x=>x.st===st&&!x.mine).sort((a,b)=>a.id-b.id)[0];if(o)advance(o.id)}}
+    render();if(n>=21)stopRush()},1000);
+});
+$('reset').addEventListener('click',()=>{stopRush();$('toasts').innerHTML='';init()});
+$('close').addEventListener('click',()=>{
+  const rows=Object.entries(S.sold).sort((a,b)=>b[1]*PM[b[0]].p-a[1]*PM[a[0]].p);
+  const low=Object.values(S.inv).filter(v=>v.s<v.min);
+  const date=new Date().toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'});
+  const txt=[`Cierre de caja · Pollería La Brasa · ${date}`,...rows.map(([k,q])=>`${q}× ${PM[k].n}: ${sol(q*PM[k].p)}`),`Total: ${sol(S.sales)} en ${S.count} pedidos`,
+    ...Object.entries(S.byCh).map(([c,v])=>`${c}: ${sol(v)}`),low.length?`Reponer: ${low.map(v=>v.n).join(', ')}`:'Stock sobre el mínimo'].join('\n');
+  $('ov').innerHTML=`<div class="tk" role="dialog" aria-modal="true" aria-labelledby="tkh"><h2 id="tkh">Cierre de caja</h2><p class="c">Pollería La Brasa · ${esc(date)} · ${hhmm()}</p>
+  <table>${rows.map(([k,q])=>`<tr><td>${q}× ${esc(PM[k].n)}</td><td>${sol(q*PM[k].p)}</td></tr>`).join('')}
+  <tr class="tot"><td>Total del día</td><td>${sol(S.sales)}</td></tr></table>
+  <h3>Por canal · ${S.count} pedidos</h3><table>${Object.entries(S.byCh).map(([c,v])=>`<tr><td>${esc(c)}</td><td>${sol(v)}</td></tr>`).join('')}</table>
+  <h3>Para reponer mañana</h3><p style="margin:0">${low.length?low.map(v=>esc(v.n)).join(', '):'Todo el stock está sobre el mínimo.'}</p>
+  <p class="c" style="margin-top:12px">Antes: sumar boletas a mano cada noche. Con G2: un clic.</p>
+  <div class="acts"><button class="b1" id="cp">Copiar resumen para el dueño</button><button class="b2" id="cx">Cerrar</button></div></div>`;
+  $('ov').hidden=false;$('cx').focus();
+  $('cx').onclick=()=>{$('ov').hidden=true};
+  $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('cp').textContent='Resumen copiado'}catch{$('cp').textContent='No se pudo copiar'}};
+});
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')$('ov').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').hidden=true});
+
+/* ---------- Simulador ---------- */
+const VS=[41040,134411,218553],VU=[8190,25200,30240],CASH=[36609,125361,179695],DA=5320,INV=25900,REC3=5565+4375;
+const VC=VS.map(v=>v/210*20),FC=CASH.map((c,i)=>c-VC[i]);
+function model(c,k,m,r){
+  const T=150+150*m,sf=c*T/210,rows=[];
+  const fl=[-INV];
+  for(let t=0;t<3;t++){const V=VS[t]*sf+VU[t]*c,C=VC[t]*c*k+FC[t]*k,UO=V-C-DA,F=Math.round(UO*.9+DA+(t===2?REC3:0));rows.push({V,C,UO,F});fl.push(F)}
+  const npv=x=>fl.reduce((a,f,i)=>a+f/(1+x)**i,0);
+  let lo=-.95,hi=10,irr=null;if(npv(lo)*npv(hi)<0){for(let i=0;i<200;i++){const mid=(lo+hi)/2;npv(lo)*npv(mid)<=0?hi=mid:lo=mid}irr=(lo+hi)/2}
+  const pb=arr=>{let acc=arr[0];for(let i=1;i<arr.length;i++){if(acc+arr[i]>=0)return i-1+(-acc/arr[i]);acc+=arr[i]}return null};
+  const disc=fl.map((f,i)=>f/(1+r)**i);
+  const cum=[];disc.reduce((a,f)=>{cum.push(a+f);return a+f},0);
+  return{T,rows,fl,van:npv(r),irr,pbs:pb(fl),pbd:pb(disc),bc:disc.slice(1).reduce((a,b)=>a+b,0)/INV,cum,
+    caja:636+5190*(sf-1)-22120*(k-1),eq:Math.ceil(2530*k/(T-20*k))};
+}
+const PRE=[['Optimista',120,100],['Base',100,100],['Pesimista',80,110],['Quiebre: ventas al 80 %',80,100],['Quiebre: costos +24 %',100,124]];
+$('pre').innerHTML=PRE.map((p,i)=>`<button data-p="${i}" aria-pressed="false">${p[0]}</button>`).join('');
+$('pre').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PRE[b.dataset.p];$('sc').value=p[1];$('sk').value=p[2];$('sm').value=40;$('sr').value=20;sim()});
+const base=model(1,1,.4,.2);
+const pct=x=>x==null?'—':Math.round(x*100)+' %';
+const yrs=x=>x==null?'más de 3 años':x.toFixed(2)+' años';
+function sim(){
+  const c=$('sc').value/100,k=$('sk').value/100,m=$('sm').value/100,r=$('sr').value/100,R=model(c,k,m,r);
+  $('oc').textContent=$('sc').value+' %';$('ok').textContent=$('sk').value+' %';$('om').textContent=$('sm').value+' %';$('or').textContent=$('sr').value+' %';
+  $('hc').textContent=`Año 1: ${Math.round(32*c)} clientes al cierre · Año 3: ${Math.round(100*c)}`;
+  $('hm').textContent=`Ticket promedio: ${sol(R.T)} al mes (Básico S/ 150, Estándar S/ 300)`;
+  for(const b of $('pre').children){const p=PRE[b.dataset.p];b.setAttribute('aria-pressed',String(p[1]==$('sc').value&&p[2]==$('sk').value&&$('sm').value==40&&$('sr').value==20))}
+  const edge=Math.abs(R.van)<1500;
+  const cls=edge?'warn':R.van<0?'bad':R.caja<0?'warn':'ok',txt=edge?'En el límite: VAN cerca de cero':R.van<0?'No viable sin ajustes':R.caja<0?'Viable, pero la caja no alcanza':'Viable';
+  const why=edge?'Este es el punto de quiebre: el proyecto apenas recupera lo que exigen los socios. Un poco más abajo deja de crear valor.':R.van<0?'El VAN es negativo: el proyecto no recupera lo que exigen los socios. Toca activar el plan de mitigación: honorarios ligados a clientes y postergar al 3.er técnico.'
+    :R.caja<0?'Crea valor, pero en los primeros meses la caja baja de cero: haría falta el aporte de contingencia de los socios.'
+    :'Crea valor por encima de lo que exigen los socios y la caja se mantiene positiva todo el Año 1.';
+  $('ver').className='ver '+cls;
+  $('ver').innerHTML=`<span class="v">VAN ${sol(R.van)}</span><span class="t">${txt}</span><p>${why}</p>`;
+  $('tiles').innerHTML=[['TIR',pct(R.irr),`frente a COK de ${$('sr').value} %`],['Payback',yrs(R.pbs),`descontado: ${yrs(R.pbd)}`],['Beneficio / costo',R.bc.toFixed(2),'por cada sol invertido'],
+    ['Caja mínima Año 1',sol(R.caja),'mes más ajustado, aprox.',R.caja<0],['Equilibrio Año 1',R.eq+' clientes','costos fijos ÷ margen']]
+    .map(([l,v,s,w])=>`<div class="k${w?' warn':''}"><span>${l}</span><b>${v}</b><small>${s}</small></div>`).join('');
+  $('tb').innerHTML=`<thead><tr><th></th><th>Año 0</th><th>Año 1</th><th>Año 2</th><th>Año 3</th></tr></thead><tbody>
+  <tr><td>Ventas</td><td></td>${R.rows.map(x=>`<td>${sol(x.V)}</td>`).join('')}</tr>
+  <tr><td>Costos (sin depreciación)</td><td></td>${R.rows.map(x=>`<td>${sol(-x.C)}</td>`).join('')}</tr>
+  <tr><td>Utilidad operativa</td><td></td>${R.rows.map(x=>`<td>${sol(x.UO)}</td>`).join('')}</tr>
+  <tr class="hl"><td>Flujo económico</td>${R.fl.map(f=>`<td>${sol(f)}</td>`).join('')}</tr></tbody>`;
+  S_R=R;drawC();
+}
+let S_R=null;const fc=$('fc').querySelector('svg');
+function drawC(){
+  const W=fc.clientWidth,H=fc.clientHeight;if(!W||!S_R)return;
+  const a=S_R.cum,b=base.cum,all=[...a,...b,0],mn=Math.min(...all),mx=Math.max(...all),pl=W<520?8:16,pr=W<520?8:16,pt=26,pb=46;
+  const X=i=>pl+(W-pl-pr)*i/3,Y=v=>pt+(H-pt-pb)*(mx-v)/((mx-mn)||1);
+  const line=(arr,st)=>`<polyline points="${arr.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" ${st}/>`;
+  const short=v=>(v<0?'-':'')+'S/ '+(Math.abs(v)>=1000?Math.round(Math.abs(v)/1000)+'k':Math.round(Math.abs(v)));
+  fc.innerHTML=`<line x1="${pl}" x2="${W-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)" stroke-width="1"/>
+  <text x="${pl}" y="${Y(0)-6}" font-size="11" fill="var(--mute)">Sobre esta línea se recupera la inversión</text>
+  ${line(b,'stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 5"')}
+  ${line(a,'stroke="var(--blue)" stroke-width="3"')}
+  ${a.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="${v<0?'var(--org)':'var(--blue)'}"/>
+   <text x="${X(i)}" y="${Y(v)+(v<0?20:-10)}" text-anchor="${i===0?'start':i===3?'end':'middle'}" font-size="12" font-weight="700" fill="var(--ink)">${W<520?short(v):sol(v)}</text>`).join('')}
+  ${[0,1,2,3].map(i=>`<text x="${X(i)}" y="${H-6}" text-anchor="${i===0?'start':i===3?'end':'middle'}" font-size="12" fill="var(--mute)">Año ${i}</text>`).join('')}`;
+}
+const roC=new ResizeObserver(drawC);roC.observe(fc);
+for(const id of['sc','sk','sm','sr'])$(id).addEventListener('input',sim);
+
+/* ---------- Rutas ---------- */
+function route(){const s=location.hash==='#simulador';$('v-demo').hidden=s;$('v-sim').hidden=!s;
+  $('t-demo').toggleAttribute('aria-current',!s);$('toasts').hidden=s;$('t-sim').toggleAttribute('aria-current',s);if(s)drawC();else draw7()}
+addEventListener('hashchange',route);
+init();sim();route();
+}
+</script>
+</body>
+</html>
